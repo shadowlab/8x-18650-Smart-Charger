@@ -6,7 +6,7 @@ true capacity, recharges, and grades each cell — eight at a time, unattended.
 
 It runs in two modes from **one source tree**:
 
-DASHBOARD IS STILL BEING FINALIZED -- USE STANDALONE FOR NOW! 
+DASHBOARD IS STILL BEING FINALIZED -- USE STANDALONE FOR NOW! THIS IS THE DEFAULT
 
 | | **Standalone** | **Dashboard** |
 |---|---|---|
