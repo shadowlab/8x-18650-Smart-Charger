@@ -4,9 +4,6 @@ A standalone bench sketch for a freshly assembled Battery Lab board. Flash it
 **before** the main firmware, confirm each subsystem responds, enroll the
 DS18B20 sensors, then flash the real thing.
 
-For what the project is and how to build the main firmware, see the
-[root README](../../README.md).
-
 ---
 
 ## Why it's a separate sketch
