@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------------------
+# Secrets — NEVER commit
+# ---------------------------------------------------------------------------
+# .env holds the database passwords and the Telegram bot token. Only
+# env.example belongs in the repo. If .env has already been committed once,
+# removing it here is NOT enough: it stays in git history, so rotate every
+# credential it contained (BotFather > /mybots > API Token > Revoke) and
+# consider rewriting history with git-filter-repo.
+.env
+.env.*
+!.env.example
+!env.example
+
+# ---------------------------------------------------------------------------
+# Runtime / generated
+# ---------------------------------------------------------------------------
+# Generated PDF cell reports (the compose file keeps these in a named volume,
+# but a bind-mounted dev setup drops them here).
+web/battery/reports/*
+!web/battery/reports/.gitkeep
+
+# Composer brings mPDF in at image build time.
+web/battery/vendor/
+web/vendor/
+
+# Local DB dumps and backups
+*.sql.gz
+*.dump
+db/backup/
+db/data/
+
+# ---------------------------------------------------------------------------
+# Editor / OS noise
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/

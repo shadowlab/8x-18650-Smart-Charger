@@ -1,0 +1,31 @@
+# Build-context excludes for the web image. The Dockerfile COPYs battery/ from
+# here; anything matched below is kept out of the image even if it exists in a
+# freshly-captured bare-metal tree.
+
+# Dev / archive folders
+battery/Archive/
+battery/archive/
+**/.git/
+**/.svn/
+
+# Logs and PHP error dumps (leak paths/IPs, no runtime value)
+**/error_log
+**/*.log
+
+# Database dumps don't belong in the web docroot — the real schema/seed live
+# in ../db/init/. Keep these out so they aren't web-servable.
+battery/*.sql
+
+# Editor / OS cruft
+**/*.bak
+**/*~
+**/*.swp
+**/.DS_Store
+**/Thumbs.db
+
+# Ad-hoc test files that sometimes get created during debugging
+battery/ping.php
+battery/ping.txt
+battery/phpinfo.php
+battery/test.php
+battery/mail_test.php

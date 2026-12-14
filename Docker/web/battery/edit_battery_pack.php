@@ -1,0 +1,149 @@
+<?php
+session_start();
+include "includes/session_user.php";
+?>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Edit Battery Pack</title>
+    <?php include("includes/header.php"); ?>
+</head>
+
+<body>
+    <!-- WRAPPER -->
+    <div id="wrapper">
+        <?php include("includes/navbar.php"); ?>
+        <?php include("includes/left_sidebar.php"); ?>
+        <!-- MAIN -->
+        <div class="main">
+            <!-- MAIN CONTENT -->
+            <div class="content-heading clearfix">
+                <div class="heading-left">
+                    <h1 class="page-title">Edit Battery Pack</h1>
+                </div>
+            </div>
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="panel align-items-center justify-content-center">
+                            <div class="panel-heading">
+                                <h3 class="panel-title" id="panel-title">Battery Pack Details</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="alert alert-info" id="divInfo" role="alert" style="display: none;">
+                                    <i class="fa fa-info-circle"></i>
+                                    <span id="spanInfo"></span>
+                                </div>
+                                <div class="alert alert-warning" id="divWarning" role="alert" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span id="spanWarning"></span>
+                                </div>
+                                <div class="input-group" id="SearchBatteryPack">
+                                    <span class="input-group-addon"><i class="fas fa-search"></i></span>
+                                    <input class="form-control" id="txtSearchBatteryPack" type="text" placeholder="Battery Pack - Click Search to get all Battery Packs">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-primary" id="btnSearch" type="button">Search</button>
+                                    </span>
+                                </div>
+                                <div id="inputForm" style="display: none;">
+                                    <br>
+                                    <div class="form-horizontal label-left">
+                                        <div class="input-group" id="BatteryPackList">
+                                            <span class="input-group-addon"><i class="fas fa-cube"></i> Battery Packs</span>
+                                            <select class="form-control" id="lstBatteryPackList"></select>
+                                        </div>
+                                        <br>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryPackBarcode" style="color: #555;"><i class="fas fa-barcode"></i> Pack Barcode</label>
+                                            <div class="col-md-8">
+                                                <input type="text" id="txtBatteryPackBarcode" class="form-control" autocomplete="off" style="color: #555;">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryPackName" style="color: #555;"><i class="fas fa-tag"></i> Pack Name</label>
+                                            <div class="col-md-8">
+                                                <input type="text" id="txtBatteryPackName" class="form-control" autocomplete="off" style="color: #555;">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryPackDescription" style="color: #555;"><i class="fas fa-keyboard"></i> Pack Description</label>
+                                            <div class="col-md-8">
+                                                <input type="text" id="txtBatteryPackDescription" class="form-control" autocomplete="off" style="color: #555;">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryPackSeries" style="color: #555;"><i class="fas fa-list-ol"></i> Pack Series</label>
+                                            <div class="col-md-8">
+                                                <input type="number" id="txtBatteryPackSeries" class="form-control" min="1" autocomplete="off" style="color: #555;" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryPackParallel" style="color: #555;"><i class="fas fa-grip-lines-vertical"></i> Pack Parallel</label>
+                                            <div class="col-md-8">
+                                                <input type="number" id="txtBatteryPackParallel" class="form-control" min="1" autocomplete="off" style="color: #555;" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryPackCapacity" style="color: #555;"><i class="fas fa-battery-quarter"></i> Pack Capacity</label>
+                                            <div class="col-md-5">
+                                                <input type="number" id="txtBatteryPackCapacity" class="form-control" min="1" autocomplete="off" style="color: #555;" readonly>
+                                            </div>
+                                            <div class="col-md-1">
+                                                <span class="input-group-btn">
+                                                    <button class="btn btn-primary" id="btnUpdateCapacity" type="button">Update</button>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryPackTestedCapacity" style="color: #555;"><i class="fas fa-battery-three-quarters"></i> Pack Tested Capacity</label>
+                                            <div class="col-md-8">
+                                                <input type="number" id="txtBatteryPackTestedCapacity" class="form-control" min="1" autocomplete="off" style="color: #555;">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="col-md-4 control-label" for="txtBatteryCreated" style="color: #555;"><i class="far fa-calendar-alt"></i> Record Created</label>
+                                            <div class="col-md-8">
+                                                <input type="text" id="txtBatteryCreated" class="form-control" autocomplete="off" style="color: #555;" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6" style="margin-bottom: 5px;">
+                                                <button type="button" id="btnSave" class="btn btn-primary btn-lg btn-block">Save</button>
+                                            </div>
+                                            <div class="col-md-6" style="margin-bottom: 5px;">
+                                                <button type="button" id="btnDelete" class="btn btn-primary btn-lg btn-block">Delete</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="panel" id="batteryPack" style="display: none;">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Pack Batteries</h3>
+                            </div>
+                            <div class="row">
+                                <div class="panel-body" id="batteryPackBody"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <!-- END MAIN CONTENT -->
+    </div>
+    <!-- END MAIN -->
+    <div class="clearfix"></div>
+    <!-- END WRAPPER -->
+    <?php include("includes/js_include.php"); ?>
+    <script src="includes/menu.js"></script>
+    <script src="js/edit_battery_pack.js"></script>
+</body>
+
+</html>

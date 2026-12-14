@@ -1,0 +1,108 @@
+# Battery Lab Analyzer — docker-compose stack
+#
+# Two services:
+#   - db  : MariaDB, persists data in a named volume
+#   - web : PHP/Apache running the dashboard + Arduino-facing endpoints
+#
+# Quick start:
+#   1. cp .env.example .env
+#   2. Edit .env and set strong passwords
+#   3. docker compose up -d
+#   4. Open http://localhost:8080/battery/login.php
+#
+# First-time admin: see README.md for how to bootstrap the first user.
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-3306}:3306"    
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      # TZ sets the container's system clock. MariaDB's default
+      # time_zone=SYSTEM follows it, so NOW() returns local time without
+      # needing the mysql.time_zone tables loaded. We deliberately do NOT
+      # pass --default-time-zone=<named zone>: that flag requires the tz
+      # tables to be populated and crashes the server at startup if the
+      # value is empty or the named zone isn't loaded
+      # ("Illegal or unknown default time zone").
+      TZ: ${TZ:-UTC}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Files in this directory run on first DB initialization.
+      # 01_schema.sql creates tables, 02_seed.sql adds reference data.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    # Healthcheck so the web service can wait until DB is actually ready.
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      # Bind explicitly to 0.0.0.0 (all IPv4 interfaces) so the analyzer
+      # hardware can reach the dashboard over the LAN, and to avoid a
+      # Docker-Desktop-on-Windows quirk where "localhost" resolves to IPv6
+      # (::1) and the wslrelay forward can hang — 127.0.0.1 / the host's
+      # LAN IP both work, but bare "localhost" may not. Using the host's
+      # real LAN IP (or 127.0.0.1 locally) avoids that path entirely.
+      - "0.0.0.0:${WEB_PORT:-8080}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      TZ: ${TZ:-UTC}
+      PHP_TIMEZONE: ${TZ:-UTC}
+      # First-run single-user seed (bootstrap_user.php). Only used when the
+      # users table is empty; safe to leave at defaults. Change in the web UI
+      # (User Profile) any time after first login.
+      INIT_ADMIN_EMAIL: ${INIT_ADMIN_EMAIL:-admin@battery.local}
+      INIT_ADMIN_PASSWORD: ${INIT_ADMIN_PASSWORD:-changeme}
+    # Persist generated PDF reports across image rebuilds. A named volume
+    # (not a bind mount) inherits the image dir's www-data ownership, so
+    # the report endpoint can write into it.
+    volumes:
+      - reports_data:/var/www/html/battery/reports
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+  # Telegram bot — long-polling CLI process. Reuses the web image (it already has
+  # PHP + mysqli + curl), but the web image's ENTRYPOINT (docker-entrypoint.sh)
+  # hardcodes apache2-foreground and ignores any command, so the bot overrides the
+  # entrypoint to run php directly instead of starting Apache. Mirrors the dashboard
+  # controls and pushes a notification on every cell state change. Requires
+  # telegram_bot.php at battery/bot/ in the web build context and the TELEGRAM_*
+  # values in .env. Runs entirely on the LAN (no public exposure).
+  bot:
+    build: ./web
+    restart: unless-stopped
+    entrypoint: ["php"]
+    command: ["/var/www/html/battery/bot/telegram_bot.php"]
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      TZ: ${TZ:-UTC}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS}
+      TELEGRAM_CD_UNIT_ID: ${TELEGRAM_CD_UNIT_ID:-2}
+      TELEGRAM_POLL_SEC: ${TELEGRAM_POLL_SEC:-3}
+      TELEGRAM_NOTIFY: ${TELEGRAM_NOTIFY:-faults}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  reports_data:
