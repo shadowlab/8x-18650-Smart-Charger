@@ -149,6 +149,9 @@ uint32_t calEpochGet();
 void     calEpochStamp();                      // called by the calibration save
 
 #define REMOTE_CONSOLE_PORT 2323
+// CHANGE THESE before putting a unit on a network you do not control. They are
+// placeholders, published in the repo, and the OTA endpoint they guard can
+// flash arbitrary firmware onto the board.
 #define REMOTE_CONSOLE_PASS "battlab"
 
 // ---- HTTP firmware update (OTA) ------------------------------------------
@@ -244,7 +247,15 @@ void     debugFlagsSet(uint8_t m); // set + persist, effective immediately
 // value in NVS, settable from the OTA page (http://<device-ip>/) or either
 // console with `dash <host[:port]>`. This one is used on a fresh device, or
 // after an NVS erase, and is what a first flash needs to be correct.
-#define DASH_HOST_DEFAULT "10.0.1.179:8080"   // host[:port]; Docker web publishes on :8080
+// Empty by default so a published source tree carries nobody's LAN topology.
+// A unit flashed with this blank skips telemetry entirely and says so once per
+// boot, instead of retrying http:/// every 5 s. Set the live address either
+// from the firmware's own update page (the Dashboard address form) or with the
+// console's `dash <host[:port]>` -- it persists in NVS and survives OTA.
+//
+// Put your own address here only if you are flashing a fleet and want it
+// pre-seeded; it is the FACTORY default, not the live value.
+#define DASH_HOST_DEFAULT ""   // host[:port], e.g. "192.168.1.50:8080" -- no http://, no path
 #define DASH_BASE   "/battery/ajax_php"  // dir holding ALL firmware-facing endpoints (no trailing slash)
 #define USER_HASH   "c4ca4238"          // tblusers.UserHash for this account
 #define CD_UNIT_ID  1                   // this unit's tblcdunit.CDUnitID

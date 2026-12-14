@@ -35,10 +35,10 @@
  * Do NOT put the PHP/SQL/dashboard files in this folder — the IDE only needs
  * the .ino / .cpp / .h above.
  *
- * Do NOT put the standalone testing/utility sketches (battlab_bringup,
- * ds18b20_nvs_write) in this folder either. They are separate sketches with
- * their own setup()/loop(); adding one here is a duplicate-symbol build
- * failure. Keep each in its own sketch folder and flash it independently.
+ * Do NOT put the standalone bring-up sketch (battlab_bringup) in this folder
+ * either. It is a separate sketch with its own setup()/loop(); adding it here is
+ * a duplicate-symbol build failure. Keep it in its own sketch folder and flash
+ * it independently.
  *
  * ----------------------------------------------------------------------------
  * BUILD MODES  —  both come from this one source tree
@@ -186,16 +186,13 @@
  * FIRST BRING-UP ON NEW HARDWARE
  * ----------------------------------------------------------------------------
  *   1. Flash battlab_bringup first and work through its checks (I2C scan, OLED,
- *      LEDs, encoder, MCP23017 switch walk, barcode) before this sketch.
+ *      LEDs, encoder, MCP23017 switch walk) before this sketch.
  *      Its 'd' command walks Bay 1..8 + Ambient and enrolls the DS18B20
  *      sensors, writing the bay->ROM map this firmware needs.
- *      ds18b20_nvs_write is the companion one-shot: it writes a map you already
- *      have (ROMs pasted into it) straight to NVS, for re-flashing a known board
- *      without repeating the heat-each-sensor walk.
- *      BOTH ARE SEPARATE SKETCHES and deliberately live OUTSIDE this folder —
- *      each has its own setup()/loop(), so dropping either one in here would
- *      collide with the scheduler's and break the build. Open and flash them
- *      from their own sketch folders.
+ *      IT IS A SEPARATE SKETCH and deliberately lives OUTSIDE this folder — it
+ *      has its own setup()/loop(), so dropping it in here would collide with the
+ *      scheduler's and break the build. Open and flash it from its own sketch
+ *      folder.
  *      NOTE: ds18b20_enroll.ino is RETIRED — it was the template battlab_bringup
  *      grew out of. Do not reference or use it.
  *   2. The enrollment sketch and this one MUST use the same Partition Scheme

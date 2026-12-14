@@ -6,8 +6,6 @@ true capacity, recharges, and grades each cell — eight at a time, unattended.
 
 It runs in two modes from **one source tree**:
 
-DASHBOARD IS STILL BEING FINALIZED -- USE STANDALONE FOR NOW! THIS IS THE DEFAULT
-
 | | **Standalone** | **Dashboard** |
 |---|---|---|
 | Needs a server | No | Docker: MariaDB + PHP |
@@ -276,7 +274,6 @@ battery_analyzer/            Main firmware (Arduino multi-file sketch)
 
 tools/
   battlab_bringup_standalone/  Board bring-up smoke tests
-  ds18b20_nvs_write/           Write a known DS18B20 ROM map to NVS
 
 docker/                        Dashboard stack (compose, PHP, SQL)
 docs/pin_map_ESP32S3.md        Full pin map

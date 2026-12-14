@@ -308,6 +308,19 @@ static void telemetryRecovered() {
 
 // Build and send one batched report for all 8 modules.
 static void postUnitData() {
+  // No dashboard address configured (the factory default is deliberately
+  // empty). Posting would build "http:///battery/..." and fail every 5 s, so
+  // skip it and say so ONCE per boot -- a fresh unit should report that it
+  // needs an address, not bury the operator in connection errors.
+  if (dashHost()[0] == '\0') {
+    static bool told = false;
+    if (!told) {
+      told = true;
+      consolePrintf("[dash] no dashboard address set -- telemetry disabled. "
+                    "Set one with `dash <host[:port]>` or on the update page.\n");
+    }
+    return;
+  }
   char url[2048];
   int  p = 0;
   const int cap = (int) sizeof(url);
