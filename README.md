@@ -1,5 +1,7 @@
 # Battery Lab — 8-Bay 18650 Analyzer / Cycler
 
+## Original design and idea by Brett Watt - https://github.com/brettwatty/Arduino-8x-PCB-Smart-Charger-Discharger
+
 An eight-bay lithium-ion cell analyzer built around an ESP32-S3. It charges,
 rests, measures internal resistance, discharges into a fixed load to measure
 true capacity, recharges, and grades each cell — eight at a time, unattended.
@@ -352,14 +354,6 @@ redistributing:
 | Chartist | `assets/css/vendor/chartist/*` | MIT / WTFPL |
 | jQuery Mockjax, jqvmap sample data | `assets/scripts/jquery.mockjax.min.js`, `assets/scripts/jquery.vmap.sampledata.js` | MIT; theme demo leftovers, removable |
 | mPDF | not committed — installed by Composer at image build | GPL-2.0-or-later |
-
-`assets/vendor/` **is** committed, pruned to the 14 library directories the app
-references (bootstrap, jquery, jquery-ui, pace, datatables and two of its
-extensions, chart-js, dropify, font-awesome, font-awesome-new, nouislider,
-themify-icons, wnumb). Each keeps its own licence — mostly MIT, except
-`font-awesome-new` and `themify-icons`, which arrived with the Klorofil template
-and should be checked alongside it. A clone therefore works offline; nothing is
-fetched at build time.
 
 Cell-type reference data in `db/init/02_seed.sql` (143 types, with photos in
 `battery_type_photo/`) describes commercially available cells and is published
