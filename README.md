@@ -1,5 +1,7 @@
 # Battery Lab — 8-Bay 18650 Analyzer / Cycler
 
+## Original design and idea by Brett Watt - https://github.com/brettwatty/Arduino-8x-PCB-Smart-Charger-Discharger
+
 An eight-bay lithium-ion cell analyzer built around an ESP32-S3. It charges,
 rests, measures internal resistance, discharges into a fixed load to measure
 true capacity, recharges, and grades each cell — eight at a time, unattended.
