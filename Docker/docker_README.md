@@ -29,6 +29,22 @@ fault codes, CD types, one CD unit with its eight module rows, 143 battery types
 with their photos, and the colour map. A fresh stack comes up with an empty
 fleet.
 
+## Browser libraries are not in the repository
+
+`web/battery/assets/vendor/` — jQuery, DataTables, Select2, Slick, Bootstrap and
+the rest of the front-end libraries — is **not committed**. A fresh clone will
+serve pages whose scripts 404, and the dashboard will look broken rather than
+report an error.
+
+Restore it before the first `docker compose up`, either by copying the directory
+from a working deployment or by fetching each library at the version
+`includes/js_include.php` expects. The PHP, the SQL and the firmware are
+complete; this is the one gap.
+
+(Composer dependencies are different: `vendor/` is also uncommitted, but the
+image installs mPDF at build time from `composer.json` / `composer.lock`, so
+nothing is needed from you.)
+
 ## Quick start
 
 ```bash

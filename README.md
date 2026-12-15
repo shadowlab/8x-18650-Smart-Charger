@@ -68,7 +68,7 @@ The discharge load is **fixed, not programmable** — current is whatever
 `V_cell / 3.0 Ω` gives (~1.2 A at 3.7 V) and is measured rather than commanded.
 Charge current is set by each TP4056's PROG resistor.
 
-**Pin map:** see `docs/pin_map_ESP32S3.md`.
+**Pin map:** see [`docs/pin_map_ESP32S3.md`](<docs/pin_map_ESP32S3.md>).
 
 ---
 
@@ -147,7 +147,7 @@ the UART0 header that the dashboard build requires once a scanner is attached.
 
 Set `#define STANDALONE 0`. The board POSTs telemetry every 5 s to a PHP
 endpoint and reads commands back from the response. See
-[`docker/README.md`](docker/README.md) for deployment.
+[`Docker/docker_README.md`](Docker/docker_README.md) for deployment.
 
 What the server adds over standalone:
 
@@ -165,9 +165,6 @@ What the server adds over standalone:
 Stack: MariaDB 11 + PHP 8.3/Apache, three services (`db`, `web`, `bot`), 20
 tables, ~100 AJAX endpoints. Single-user mode with an auto-seeded admin account,
 so there is no registration step.
-
-> **Note:** `docker/README.md` currently says "21 tables"; the consolidated
-> `01_schema.sql` defines 20. Worth reconciling.
 
 ---
 
@@ -255,37 +252,57 @@ slots must hold the image for OTA to work.
 
 ## Repository layout
 
-The layout below is a suggestion, not what the current zips contain — they ship
-`Docker/` at the top level with no `tools/` or `docs/`. If you arrange the repo
-differently, fix the `docker/README.md` and `docs/pin_map_ESP32S3.md` links
-above to match.
-
 ```
-battery_analyzer/            Main firmware (Arduino multi-file sketch)
-  battery_analyzer.ino         Entry point; read its header first
-  battery_analyzer.h           Site config — build flags, profile, pins
-  *_scheduler.cpp              State machine, setup(), loop()
-  *_firmware_core.cpp          MCP3428 sense, MCP23017 I/O, DCIR
-  *_charge.cpp                 TP4056 control
-  *_display.cpp  *_leds.cpp    OLED UI + encoder, SK6812 status
-  *_ds18b20.cpp                Temperature + thermal interlocks
-  *_calibration.cpp            Current / temp / holder / charge cal
-  *_telemetry.cpp              WiFi, dashboard transport
-  *_results.cpp                Standalone result history
-  *_console.cpp  *_ota.cpp     TCP console, web UI + OTA
-  *_nvs.cpp                    Reboot-safe state persistence
+README.md                     this file
+LICENSE                       MIT
+front.png  rear.png           board renders
+ibom.html                     interactive BOM (open in a browser)
 
-tools/
-  battlab_bringup_standalone/  Board bring-up smoke tests
+docs/
+  pin_map_ESP32S3.md          full pin map and net assignments
+  BOM_8x 18650 Smart Charger V2.5.csv     EasyEDA BOM export
+  BOM_US_cross_reference.xlsx             US sourcing cross-reference
 
-docker/                        Dashboard stack (compose, PHP, SQL)
-docs/pin_map_ESP32S3.md        Full pin map
+Firmware/
+  Main Firmware/battery_analyzer/         the analyzer firmware (one sketch)
+    battery_analyzer.ino                    entry point; read its header first
+    battery_analyzer.h                      site config - build flags, profile, pins
+    *_scheduler.cpp                         state machine, setup(), loop()
+    *_firmware_core.cpp                     MCP3428 sense, MCP23017 I/O, DCIR
+    *_charge.cpp                            TP4056 control
+    *_display.cpp  *_leds.cpp               OLED UI + encoder, SK6812 status
+    *_ds18b20.cpp                           temperature + thermal interlocks
+    *_calibration.cpp                       current / temp / holder / charge cal
+    *_telemetry.cpp                         WiFi, dashboard transport
+    *_results.cpp                           standalone result history
+    *_console.cpp  *_ota.cpp                TCP console, web UI + OTA
+    *_nvs.cpp                               reboot-safe state persistence
+    *_barcode.cpp  *_sim.cpp                scanner host, simulated cell model
+
+  Configuration-Testing Sketch/
+    battlab_bringup_standalone/             board bring-up smoke tests
+      battlab_bringup_standalone.ino
+      bringup_README.md
+
+Layout/
+  EasyEDA/                    EasyEDA Pro project
+  Kicad 10/                   KiCad schematic sheets (1 main + 8 per-cell) and PCB
+
+Docker/
+  docker_README.md            deploying and operating the dashboard
+  TELEGRAM_BOT.md             the Telegram bot
+  docker-compose.yml  env.example  .gitignore
+  db/init/                    01_schema.sql (20 tables), 02_seed.sql (reference data)
+  web/battery/                the PHP app
 ```
 
-Each sketch needs **its own folder matching its filename**. Putting a utility
-sketch beside the main firmware is a duplicate-symbol build failure.
+Each Arduino sketch needs **its own folder matching its `.ino` filename**, which is
+why the bring-up sketch sits one level deeper than its parent folder suggests.
+Putting it beside the main firmware would be a duplicate-symbol build failure.
 
----
+Several folder names contain spaces (`Main Firmware`, `Kicad 10`). That is fine
+for the IDE, but a Markdown link to anything inside them needs the spaces encoded
+(`%20`) or the whole target wrapped in angle brackets.
 
 ## Bring-up
 
@@ -318,5 +335,29 @@ Known issues are tracked in the issue tracker.
 
 ## License
 
-*(Add your license here — MIT or GPL-3.0 are the usual choices for a project
-like this.)*
+[MIT](LICENSE) — for the firmware, the dashboard application code, the SQL
+schema and seed data, the documentation and the board design files in this
+repository.
+
+### Third-party components
+
+MIT covers this project's own work. Some files in `Docker/web/battery/assets/`
+come from elsewhere and keep their own licences — check these before
+redistributing:
+
+| Component | Files | Note |
+|---|---|---|
+| **Klorofil Pro** admin template | `assets/scripts/klorofilpro-common*.js`, `assets/css/main.*`, `assets/css/demo.*`, `assets/css/skins/*`, several `assets/img/*` | **A paid commercial template.** Its licence governs these files, not MIT, and it generally does not permit redistribution of the template source. Confirm your licence terms before publishing, or replace the theme. |
+| Animate.css | `assets/css/vendor/animate/*` | MIT (Daniel Eden) |
+| Chartist | `assets/css/vendor/chartist/*` | MIT / WTFPL |
+| jQuery Mockjax, jqvmap sample data | `assets/scripts/jquery.mockjax.min.js`, `assets/scripts/jquery.vmap.sampledata.js` | MIT; theme demo leftovers, removable |
+| mPDF | not committed — installed by Composer at image build | GPL-2.0-or-later |
+
+The remaining browser libraries (jQuery, DataTables, Select2, Slick, Bootstrap)
+are **not committed** — `assets/vendor/` is absent from the repository, so a
+fresh clone does not contain them. See the note in the Docker README about
+restoring them before the dashboard will run.
+
+Cell-type reference data in `db/init/02_seed.sql` (143 types, with photos in
+`battery_type_photo/`) describes commercially available cells and is published
+as part of this project.
