@@ -353,10 +353,13 @@ redistributing:
 | jQuery Mockjax, jqvmap sample data | `assets/scripts/jquery.mockjax.min.js`, `assets/scripts/jquery.vmap.sampledata.js` | MIT; theme demo leftovers, removable |
 | mPDF | not committed — installed by Composer at image build | GPL-2.0-or-later |
 
-The remaining browser libraries (jQuery, DataTables, Select2, Slick, Bootstrap)
-are **not committed** — `assets/vendor/` is absent from the repository, so a
-fresh clone does not contain them. See the note in the Docker README about
-restoring them before the dashboard will run.
+`assets/vendor/` **is** committed, pruned to the 14 library directories the app
+references (bootstrap, jquery, jquery-ui, pace, datatables and two of its
+extensions, chart-js, dropify, font-awesome, font-awesome-new, nouislider,
+themify-icons, wnumb). Each keeps its own licence — mostly MIT, except
+`font-awesome-new` and `themify-icons`, which arrived with the Klorofil template
+and should be checked alongside it. A clone therefore works offline; nothing is
+fetched at build time.
 
 Cell-type reference data in `db/init/02_seed.sql` (143 types, with photos in
 `battery_type_photo/`) describes commercially available cells and is published
