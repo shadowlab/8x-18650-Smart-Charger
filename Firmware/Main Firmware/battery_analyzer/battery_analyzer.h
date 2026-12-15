@@ -156,7 +156,9 @@ void     calEpochStamp();                      // called by the calibration save
 
 // ---- HTTP firmware update (OTA) ------------------------------------------
 // Password-protected update page at http://<device-ip>:<port>/. Requires a
-// dual-slot OTA partition scheme -- "Minimal SPIFFS (1.9MB APP with OTA)" or
+// dual-slot OTA partition scheme. The project standard is
+// "Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)" -- use it for the main
+// firmware AND every utility sketch, or NVS lands at a different offset; or
 // similar. Refuses to update while any bay is mid-cycle; see
 // battery_analyzer_ota.cpp for the interlock rules.
 //

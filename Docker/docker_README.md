@@ -81,8 +81,10 @@ No registration step — the one account is auto-seeded on first start:
 - That user is forced to `UserID = 1`, making its `UserHash` deterministic
   (`c4ca4238`). The firmware ships with this hash, so it authenticates out of
   the box.
-- `register.php` and `login.php` both redirect to the dashboard; the single user
-  is auto-logged-in on every request.
+- There is no login screen, and no `login.php` / `register.php` at all — both were
+  deleted in the single-user conversion, so those URLs 404 rather than redirect.
+  `includes/session_user.php` resolves `SINGLE_USER_ID` and populates the session
+  on every request.
 
 ## Real-time dashboard (SSE)
 
@@ -132,8 +134,11 @@ firmware's own update page. See the root README for the compile-time default.
 ## Notes
 
 - Single-user auto-login means anyone who can reach the URL is "logged in."
-  Fine for a LAN tool; to expose it beyond the LAN add TLS + auth — see
-  `REVERSE_PROXY.md` for Caddy and nginx samples.
+  Fine for a LAN tool. To expose it beyond the LAN, put it behind a reverse proxy
+  that terminates TLS and adds its own authentication. Whatever proxy you use,
+  **disable response buffering** on `ajax_php/events_module.php` or the SSE
+  stream stalls (nginx: `proxy_buffering off;` and a long `proxy_read_timeout`;
+  Caddy does not buffer by default).
 - On Windows / Docker Desktop, browse from the host using `127.0.0.1:8080`, not
   `localhost:8080` — the latter can hang via the IPv6/wslrelay path. LAN devices
   are unaffected.
@@ -155,7 +160,7 @@ firmware's own update page. See the root README for the compile-time default.
   then hard-refresh. Verify with
   `docker compose exec web cat /var/www/html/battery/<path>`.
 - **Tiles don't update live.** Check for `[bl] SSE connected`. Behind a reverse
-  proxy, disable proxy buffering (see `REVERSE_PROXY.md`).
+  proxy, disable response buffering on the SSE endpoint (see Notes).
 - **Cell report fails with `Cannot declare class dataBaseClass`.** Stale image —
   rebuild `web` with `--no-cache`.
 - **ACIR entry doesn't save.** The cell needs an adopted barcode (the button

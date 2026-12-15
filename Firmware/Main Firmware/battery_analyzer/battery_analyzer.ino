@@ -59,7 +59,9 @@
  *                   NVS and are read back with the console's `res` command.
  *                   The firmware serves its own UI: /bays (live status plus
  *                   per-bay controls), /results (stored history, CSV
- *                   download), /log (console in a browser), / (OTA update).
+ *                   download), /log (console in a browser), /temps (DS18B20
+ *                   bay map), /status (plain text, for scripting) and
+ *                   / (OTA update).
  *
  * The two are mutually exclusive and the header enforces it with an #error:
  * SIM_MODE exists to exercise the dashboard round-trip, which STANDALONE
@@ -95,7 +97,8 @@
  *   Partition Scheme:   "Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)"
  *                       or any other scheme with TWO app slots — the HTTP
  *                       updater needs somewhere to write the incoming image.
- *                       Measured on core 4.0.0, 1,966,080-byte slots:
+ *                       Measured on core 4.0.0, 1,966,080-byte slots. This is a
+ *                       point-in-time figure -- re-measure after adding code:
  *
  *                         STANDALONE=1   1,246,276 B  63%   ~703 KB free
  *                         STANDALONE=0   1,486,660 B  75%   ~469 KB free
@@ -195,7 +198,9 @@
  *      folder.
  *      NOTE: ds18b20_enroll.ino is RETIRED — it was the template battlab_bringup
  *      grew out of. Do not reference or use it.
- *   2. The enrollment sketch and this one MUST use the same Partition Scheme
+ *   2. The bring-up sketch and this one MUST use the same Partition Scheme
+ *      ("Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)" is the
+ *      project standard; the IDE stores it per sketch folder, not globally)
  *      and Flash Size, or the NVS partition sits at a different offset and the
  *      map written by one is invisible to the other.
  *   3. Run Current Zero calibration with all bays EMPTY once the board is up.

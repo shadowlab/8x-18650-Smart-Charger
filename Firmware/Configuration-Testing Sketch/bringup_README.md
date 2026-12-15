@@ -31,14 +31,17 @@ DallasTemperature. No `EspUsbHost` — see *Serial console*, below.
 | Board | ESP32S3 Dev Module |
 | Flash Size | 16MB (128Mb) |
 | PSRAM | **OPI PSRAM** |
-| Partition Scheme | **Must match the main firmware** — see the warning below |
+| Partition Scheme | **Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)** — same as the main firmware, see below |
 | USB CDC On Boot | Enabled |
 
 > **The partition scheme must match the main firmware**, or the DS18B20 map you
 > enroll here lands at a different flash offset and the main firmware won't find
 > it. This is not theoretical — it is why the map appeared to vanish on every
-> reflash during the original bring-up. Pick one scheme (Minimal SPIFFS with OTA)
-> and use it for both sketches.
+> reflash during the original bring-up.
+>
+> The project standard is **Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)**, for the main firmware and every utility sketch
+> alike. Set it once per sketch folder; the IDE remembers it per sketch, not
+> globally, so it is easy to flash one of them under the wrong scheme.
 
 ### Serial console
 

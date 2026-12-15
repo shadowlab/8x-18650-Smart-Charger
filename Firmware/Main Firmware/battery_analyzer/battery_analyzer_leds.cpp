@@ -4,8 +4,14 @@
  * One SKC6812RGBW per cell (L1-8), each on its own data line through the single
  * 74HCT245 octal level shifter (3.3->5 V, independent, NOT daisy-chained).
  *
- * Driver strategy: 8 independent NeoPixel objects, one per bay. This uses 8
- * RMT TX channels on the ESP32-S3 (it has plenty). The earlier "one shared
+ * Driver strategy: 8 independent NeoPixel objects, one per bay. NOTE: this does
+ * NOT mean 8 simultaneous RMT TX channels -- the ESP32-S3 has only 4, and an
+ * earlier version of this comment wrongly claimed it "has plenty". It works
+ * because ledTick() transmits to exactly ONE strip per call (see its comment
+ * below), so only one RMT channel is ever in flight. Do not "optimise" this by
+ * showing all eight in one pass; on a 4-channel part that will not fit.
+ *
+ * The earlier "one shared
  * NeoPixel object + strip.setPin() to retarget" approach doesn't work on
  * this platform -- retargeting mid-runtime leaves the RMT peripheral in a
  * partial state where only the first byte of the frame transmits cleanly,

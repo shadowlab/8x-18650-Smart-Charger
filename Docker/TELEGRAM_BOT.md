@@ -50,13 +50,11 @@ Buttons:
   Status        all cells, with a Refresh button
   Cells -> B1..B8 -> Normal Cycle / Restart / Capacity / DCIR / Charge /
                      Storage / Self-Discharge / Stop / Characterize Holder / Reset
-  Calibration   INA Zero / INA Gain (prompts for ref A) / NTC (prompts for ref °C) /
+  Calibration   INA Zero / INA Gain (prompts for ref A) / Temp (prompts for ref °C) /
                 Show Stored Values (incl. holder mean +/- spread)
   Debug (sim)   pick a slot -> inject any of the six faults
-  Settings      view Current vs Pending; Set User Hash / CD Unit ID / Server
-                (type-then-confirm); Clear Pending
 
-Characterize Holder and the gain/NTC calibrations prompt you to type the reference
+Characterize Holder and the gain/temp calibrations prompt you to type the reference
 value as a normal message; send the number and it queues. Use a DC reference for
 the holder (a 4-wire-verified resistor or a DCIR-measured cell), not a 1 kHz AC
 meter reading.
@@ -87,12 +85,14 @@ NOTES
   restart cancels an in-progress prompt — just tap the action again.
 
 
-DEVICE SETTINGS
----------------
-Settings -> shows what the device last reported (Current) vs anything queued
-(Pending), then lets you Set User Hash / CD Unit ID / Server. Each change is
-type-then-confirm: you send the new value, the bot echoes it back with a Confirm/
-Cancel pair, and only on Confirm does it write the Pending* column + SettingsApplied=0
-(exactly what update_device_settings.php does) for the device to pick up. Changing
-the Server warns you first -- a wrong value cuts the device off until you fix it on
-the device or reflash. "Clear Pending" cancels any queued change.
+DEVICE SETTINGS -- REMOVED
+--------------------------
+The bot used to carry a Settings menu that staged PendingUserHash /
+PendingCDUnitID / PendingServer in tblcdunit for the device to collect on its
+next settings poll. The current firmware does not poll for those: its dashboard
+address lives in NVS and is set with the console's `dash` command or from the
+firmware's own update page. The menu, its helper functions, and the
+update_device_settings.php / get_device_current_settings.php endpoints behind it
+have all been removed, along with the matching panel on the dashboard.
+
+The Pending* columns still exist in tblcdunit, unused.

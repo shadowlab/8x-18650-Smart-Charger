@@ -62,11 +62,16 @@ static const char* UNIT_DATA_PATH = DASH_BASE "/update_unit_data.php";
 // lives here and in NVS, so the device can be repointed at a different server
 // from the OTA page or either console without a reflash.
 //
-// This matters because of a chicken-and-egg the README calls out: the runtime
-// override the dashboard offers (PendingServer) only works once the device is
-// already talking to a dashboard. If the server moves, or the compiled-in
-// address was wrong, that path is unusable and the only fix was a reflash.
-// Setting it over HTTP/console breaks that loop.
+// This exists because the dashboard-side mechanism it replaced had a
+// chicken-and-egg problem. The dashboard used to stage a new address as
+// PendingServer in tblcdunit for the device to collect on its next settings
+// poll -- which only worked if the device was already reaching the dashboard.
+// When the server moved, or the compiled-in address was wrong, that path was
+// unusable and the only fix was a reflash.
+//
+// Setting it from the OTA page or a console breaks that loop: both are reachable
+// with no dashboard at all. The PendingServer path has since been removed from
+// the dashboard and the bot entirely; this is now the only way to repoint a unit.
 static char g_dashHost[48] = DASH_HOST_DEFAULT;
 
 const char* dashHost() { return g_dashHost; }

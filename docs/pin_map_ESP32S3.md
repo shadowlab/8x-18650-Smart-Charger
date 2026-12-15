@@ -7,7 +7,10 @@ but unused); board is **fully passive (no fans)**.
 ## Silicon carve-outs (not available as I/O)
 - **Flash:** GPIO26–32 (internal SPI flash)
 - **Octal PSRAM (R8):** GPIO33–37
-- **USB PHY:** GPIO19/20 (committed to the scanner host)
+- **USB PHY:** GPIO19/20 — committed to the USB HID barcode scanner host in the
+  dashboard build. A `STANDALONE` build never starts EspUsbHost, so the port stays
+  in Device mode and the USB CDC serial console works; the pins are still not
+  available as general I/O either way.
 - **Strapping / eFuse — avoid:** GPIO0 (boot), 3, 45 (VDD_SPI eFuse), 46
 
 ## ESP32-S3 GPIO assignments

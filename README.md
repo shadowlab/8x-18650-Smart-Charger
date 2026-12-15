@@ -101,7 +101,9 @@ WiFi stays up in standalone mode, and the firmware serves its own pages:
 | `/bays` | Live status for all eight bays, 1 s refresh, **with per-bay controls** |
 | `/results` | Stored result history as a table, with CSV download |
 | `/log` | The console in a browser, with backlog |
+| `/temps` | DS18B20 sensor map — which ROM is bound to which bay, with live readings |
 | `/` | OTA firmware update |
+| `/status` | Plain text, for scripting a deploy — build mode, uptime, blocking bays |
 
 `/bays` gives each populated bay **Cyc / Cap / DCIR / Chg / Hld / Stop**.
 Starting actions confirm first; Stop is deliberately one click.
@@ -161,7 +163,7 @@ What the server adds over standalone:
 - **Fleet views** — packs, sub-packs, cell types, discharge logs, bulk entry.
 
 Stack: MariaDB 11 + PHP 8.3/Apache, three services (`db`, `web`, `bot`), 20
-tables, ~105 AJAX endpoints. Single-user mode with an auto-seeded admin account,
+tables, ~100 AJAX endpoints. Single-user mode with an auto-seeded admin account,
 so there is no registration step.
 
 > **Note:** `docker/README.md` currently says "21 tables"; the consolidated
@@ -234,19 +236,20 @@ DallasTemperature, WiFiManager, EspUsbHost (2.x, dashboard build only).
 | Board | ESP32S3 Dev Module |
 | Flash Size | 16MB (128Mb) |
 | PSRAM | **OPI PSRAM** — required, or it RTCWDT-boot-loops with no serial output |
-| Partition Scheme | Minimal SPIFFS (1.9MB APP with OTA) — or any **two-slot** scheme |
+| Partition Scheme | **Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)** — the project standard. Any two-slot scheme works, but use this one everywhere so NVS stays at one offset |
 | USB Mode | Hardware CDC and JTAG |
 | Erase All Flash | **Disabled** — erasing wipes the DS18B20 map, calibration and WiFi credentials |
 
-Current footprint, 1,966,080-byte app slots:
+Footprint as measured on core 4.0.0, 1,966,080-byte app slots:
 
 | Build | Flash | RAM |
 |---|---|---|
 | Standalone | 1,246,276 B (63%) | 94,812 B (28%) |
 | Dashboard | 1,486,660 B (75%) | 107,468 B (32%) |
 
-The limit is the **slot** size, not the 16 MB chip — both slots must hold the
-image for OTA to work.
+These are a point-in-time measurement, not a guarantee — re-measure after any
+change that adds code. The limit is the **slot** size, not the 16 MB chip: both
+slots must hold the image for OTA to work.
 
 ---
 
